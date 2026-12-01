@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Для тебя, Emily ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#1a0b2e;--wine:#5c1030;--rose:#ff6b9d;--blush:#ffe3ec;--gold:#ffd9a8;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--plum);color:var(--blush);font-family:'Manrope',system-ui,sans-serif}
+body{background:radial-gradient(120% 90% at 20% 10%,#4a1245 0,transparent 55%),radial-gradient(100% 80% at 90% 100%,var(--wine) 0,transparent 60%),var(--plum)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.hud{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 16px 0}
+.progress{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+#bar{display:block;height:100%;width:8%;background:linear-gradient(90deg,var(--rose),var(--gold));transition:width .8s var(--ease)}
+#count{font-size:12px;opacity:.7;min-width:40px;text-align:right}
+.icon{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:var(--blush);font-size:16px;cursor:pointer;backdrop-filter:blur(8px)}
+.icon.off{opacity:.45;text-decoration:line-through}
+#deck{position:fixed;inset:0;z-index:5}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;padding:64px 22px max(24px,env(safe-area-inset-bottom));opacity:0;visibility:hidden;transform:scale(.96);filter:blur(12px);transition:opacity .7s var(--ease),transform .9s var(--ease),filter .7s var(--ease),visibility 0s .9s}
+.slide.active{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:0s}
+.slide.back-in:not(.active){transform:scale(1.04)}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;max-width:560px;width:100%;margin:0 auto;overflow-y:auto;scrollbar-width:none}
+.actions{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:560px;width:100%;margin:0 auto;padding-top:14px}
+.row{display:flex;gap:10px;width:100%;justify-content:center;flex-wrap:wrap}
+h1,h2{font-family:'Cormorant Garamond',serif;font-weight:600;line-height:1.1;text-shadow:0 0 30px rgba(255,107,157,.35)}
+h1{font-size:clamp(46px,13vw,84px);font-style:italic}
+h2{font-size:clamp(32px,8.5vw,50px)}
+p{font-size:clamp(16px,4.3vw,19px);line-height:1.65;opacity:.92}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:22px;padding:20px 22px;box-shadow:0 20px 50px rgba(20,0,30,.45)}
+.btn{position:relative;overflow:hidden;border:0;cursor:pointer;font:600 16px 'Manrope',sans-serif;color:#fff;padding:16px 28px;border-radius:999px;min-width:200px;background:linear-gradient(135deg,#ff6b9d,#c2185b);box-shadow:0 10px 30px rgba(255,107,157,.4);transition:transform .25s var(--ease),box-shadow .25s}
+.btn:active{transform:scale(.95)}
+.btn.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);box-shadow:none;backdrop-filter:blur(8px)}
+.btn.back{min-width:0;padding:8px 18px;font-size:13px;background:none;box-shadow:none;color:rgba(255,227,236,.65)}
+.btn:focus-visible,.icon:focus-visible,.secret:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hidden{display:none}
+.show{animation:pop .7s var(--ease) both}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
+.photo{width:min(62vw,240px);aspect-ratio:4/5;object-fit:cover;border-radius:120px 120px 24px 24px;border:3px solid rgba(255,255,255,.7);box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop 1s var(--ease) both}
+/* 1 */
+.s1 .halo{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,157,.9),rgba(194,24,91,.25) 55%,transparent 70%);filter:blur(4px);animation:beat 2.4s ease-in-out infinite}
+.s1 h1{animation:rise 1.4s var(--ease) .2s both}.s1 .glass{animation:rise 1.4s var(--ease) .7s both}
+@keyframes rise{from{opacity:0;transform:translateY(30px);letter-spacing:.08em}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+/* 2 */
+.breath{position:relative;width:130px;height:130px}
+.breath span{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,182,213,.6);animation:breathe 5s ease-in-out infinite}
+.breath span:nth-child(2){animation-delay:.8s}.breath span:nth-child(3){animation-delay:1.6s;background:rgba(255,107,157,.25)}
+@keyframes breathe{0%,100%{transform:scale(.45);opacity:.3}50%{transform:scale(1);opacity:1}}
+/* 3 */
+.s3 .stage{text-align:left;align-items:flex-start}.s3 h2,.s3 p{text-align:left}
+.smile{width:min(78vw,300px);overflow:visible;align-self:center}
+.smile path{fill:none;stroke:var(--rose);stroke-width:7;stroke-linecap:round;stroke-dasharray:220;stroke-dashoffset:220;filter:drop-shadow(0 0 8px var(--rose))}
+.smile circle{fill:var(--gold);opacity:0}
+.s3.active .smile path{animation:draw 2s var(--ease) .4s forwards}.s3.active .smile circle{animation:pop .6s 1.8s both}
+@keyframes draw{to{stroke-dashoffset:0}}
+.s3 h2,.s3 p{animation:rise 1s var(--ease) 1.2s both}.s3 p{animation-delay:1.8s}
+/* 4 */
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chips span{padding:9px 18px;border-radius:999px;background:rgba(255,107,157,.18);border:1px solid rgba(255,107,157,.5);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;opacity:0}
+.s4.active .chips span{animation:float 5s ease-in-out infinite,pop .8s var(--ease) both}
+.s4.active .chips span:nth-child(2){animation-delay:.3s,.5s}.s4.active .chips span:nth-child(3){animation-delay:.6s,1s}
+@keyframes float{50%{transform:translateY(-8px) rotate(-2deg)}}
+/* 5,7 */
+.q{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,7.5vw,42px);font-style:italic;line-height:1.25;opacity:1}
+.reaction{min-height:60px;color:var(--gold);font-size:18px}
+.reaction.show{animation:pop .6s var(--ease) both}
+/* 6 */
+.secret{position:relative;cursor:pointer;padding:28px 24px}
+.secret p{filter:blur(9px);transition:filter 1.4s var(--ease);user-select:none}
+.secret .tap{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;letter-spacing:.04em;animation:beat 2s infinite}
+.secret.open p{filter:none}.secret.open .tap{display:none}
+/* 8 */
+.cards{display:flex;flex-direction:column;gap:10px;width:100%}
+.cards .glass{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,5.4vw,26px);padding:14px 20px;opacity:0;transform:translateX(-60px)}
+.cards .glass:nth-child(even){transform:translateX(60px);text-align:right}
+.s8.active .cards .glass{animation:slidein .9s var(--ease) both}
+.s8.active .cards .glass:nth-child(2){animation-delay:.25s}.s8.active .cards .glass:nth-child(3){animation-delay:.5s}.s8.active .cards .glass:nth-child(4){animation-delay:.75s}.s8.active .cards .glass:nth-child(5){animation-delay:1s}
+@keyframes slidein{to{opacity:1;transform:none}}
+/* 9 */
+.type{text-align:left;min-height:240px;width:100%;font-size:clamp(17px,4.5vw,20px);line-height:1.7;cursor:pointer}
+.type::after{content:'|';color:var(--rose);animation:blink 1s steps(1) infinite}.type.done::after{display:none}
+@keyframes blink{50%{opacity:0}}
+/* 10 */
+.lines p{opacity:0;transform:translateY(14px);margin:14px 0;font-family:'Cormorant Garamond',serif;font-size:clamp(22px,6vw,30px);line-height:1.35;transition:all 1.2s var(--ease)}
+.lines p.on{opacity:1;transform:none}.lines .big{font-style:italic;color:var(--gold);font-size:clamp(26px,7vw,36px)}
+/* 11 */
+.letter{text-align:left;background:linear-gradient(160deg,rgba(255,227,236,.2),rgba(255,255,255,.05));font-size:clamp(17px,4.5vw,20px);line-height:1.75;font-family:'Cormorant Garamond',serif;font-size:clamp(20px,5.2vw,25px);transform:rotate(-1deg)}
+.letter span{opacity:0;transition:opacity .6s}.letter span.on{opacity:1}
+/* 12 */
+.s12 .stage{gap:16px}.s12 h2{font-size:clamp(30px,8vw,46px)}.s12 .glass{padding:16px 20px}.s12 .glass{font-size:clamp(14px,3.8vw,17px)}
+.bigheart{background:none;border:0;cursor:pointer;font-size:clamp(90px,26vw,150px);line-height:1;color:var(--rose);filter:drop-shadow(0 0 30px rgba(255,107,157,.8));animation:beat 1.6s ease-in-out infinite}
+.bigheart.burst{animation:burst .8s var(--ease)}
+@keyframes burst{40%{transform:scale(1.6) rotate(-8deg)}}
+.sign{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(20px,5.5vw,26px);color:var(--gold)}
+@media (max-height:700px){.s12 .glass p,.stage{gap:12px}.photo{width:130px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="hud">
+  <div class="progress"><i id="bar"></i></div>
+  <span id="count">1 / 12</span>
+  <button id="music" class="icon" aria-label="Музыка">♪</button>
+</div>
+
+<main id="deck">
+
+<section class="slide s1"><div class="stage">
+  <div class="halo"></div>
+  <h1>Для тебя, Emily ❤️</h1>
+  <p class="glass">Я тут кое-что приготовил. Это небольшой сюрприз, который я хотел бы тебе показать. Надеюсь, тебе понравится.</p>
+</div><div class="actions"><button class="btn" data-next>Посмотреть? ❤️</button></div></section>
+
+<section class="slide s2"><div class="stage">
+  <div class="breath"><span></span><span></span><span></span></div>
+  <h2>Перед тем как начнём...</h2>
+  <p class="glass">Просто отложи на минутку все свои дела, расслабься и удели мне немного внимания. Обещаю, дальше будет интересно :)</p>
+</div><div class="actions"><button class="btn" data-next>Хорошо, продолжай</button></div></section>
+
+<section class="slide s3"><div class="stage">
+  <svg class="smile" viewBox="0 0 200 90"><path d="M20 25 Q100 120 180 25" /><circle cx="52" cy="14" r="5"/><circle cx="148" cy="14" r="5"/></svg>
+  <h2>Можно кое-что сказать?</h2>
+  <p>Мне очень нравится твоя улыбка. Даже если у меня был не самый лучший день, ты умеешь сделать его лучше.</p>
+</div><div class="actions"><button class="btn" data-next>Дальше ❤️</button></div></section>
+
+<section class="slide s4"><div class="stage">
+  <h2>Знаешь, что я понял?</h2>
+  <div class="chips"><span>поговорить</span><span>посмеяться</span><span>помолчать</span></div>
+  <p class="glass">Не каждый день встречаешь человека, с которым просто приятно поговорить, посмеяться или даже помолчать. Для меня ты именно такой человек.</p>
+</div><div class="actions"><button class="btn" data-next>И что дальше?</button></div></section>
+
+<section class="slide s5"><div class="stage">
+  <h2>А теперь честно...</h2>
+  <p class="q">Ты хоть иногда вспоминаешь обо мне и улыбаешься?</p>
+  <p class="reaction" id="r5"></p>
+</div><div class="actions">
+  <div class="row" id="a5"><button class="btn" id="yes5">Конечно ❤️</button><button class="btn ghost" id="maybe5">Может быть 🙈</button></div>
+  <button class="btn hidden" data-next>Дальше ❤️</button>
+</div></section>
+
+<section class="slide s6"><div class="stage">
+  <h2>Хочу открыть тебе секрет</h2>
+  <div class="secret glass" id="secret" tabindex="0" role="button">
+    <p>Иногда я просто смотрю на твои фотографии и улыбаюсь. И дело даже не в фотографиях, а в человеке, который на них. Ты действительно очень много для меня значишь.</p>
+    <span class="tap">нажми, чтобы открыть</span>
+  </div>
+</div><div class="actions"><button class="btn hidden" data-next>Мне приятно 🥹</button></div></section>
+
+<section class="slide s7"><div class="stage">
+  <h2>Ещё один вопросик</h2>
+  <p class="q">Ты знаешь, насколько сильно ты мне нравишься?</p>
+  <p class="reaction" id="r7"></p>
+</div><div class="actions">
+  <div class="row" id="a7"><button class="btn" data-next>Знаю ❤️</button><button class="btn ghost" id="prove7">Докажи!</button></div>
+  <button class="btn hidden" data-next>Ну ладно, верю ❤️</button>
+</div></section>
+
+<section class="slide s8"><div class="stage">
+  <h2>Вот за что я тебя ценю</h2>
+  <div class="cards">
+    <div class="glass">За твою улыбку.</div>
+    <div class="glass">За твою искренность.</div>
+    <div class="glass">За то, какая ты есть.</div>
+    <div class="glass">За то, что с тобой даже обычные моменты становятся особенными.</div>
+    <div class="glass">За то, что ты просто Emily.</div>
+  </div>
+</div><div class="actions"><button class="btn" data-next>Дальше ❤️</button></div></section>
+
+<section class="slide s9"><div class="stage">
+  <h2>А теперь без шуток...</h2>
+  <div class="glass type" id="t9" data-text="Я не всегда умею правильно выражать свои чувства, но хочу, чтобы ты знала: я очень сильно тебя люблю. Мне важно, как ты себя чувствуешь, как проходит твой день и всё ли у тебя хорошо. Я хочу видеть твою улыбку, поддерживать тебя и быть рядом не только в хорошие, но и в сложные моменты."></div>
+</div><div class="actions"><button class="btn hidden" data-next>Ещё немного ❤️</button></div></section>
+
+<section class="slide s10"><div class="stage">
+  <h2>Я хочу, чтобы ты помнила</h2>
+  <div class="lines" id="l10">
+    <p>Тебе не нужно быть идеальной, чтобы быть любимой.</p>
+    <p>Не нужно постоянно улыбаться или делать вид, что всё хорошо.</p>
+    <p>Просто оставайся собой.</p>
+    <p class="big">Для меня ты уже очень дорога именно такая, какая ты есть.</p>
+  </div>
+</div><div class="actions"><button class="btn hidden" data-next>Дальше 🥺</button></div></section>
+
+<section class="slide s11"><div class="stage">
+  <h2>И последнее, Emily...</h2>
+  <div class="letter glass" id="w11" data-text="Спасибо тебе за то, что ты есть. Я не знаю, что приготовит нам будущее, но точно знаю, что очень дорожу тобой. Мне хочется создавать с тобой ещё больше счастливых воспоминаний, смеяться вместе, проводить время и просто наслаждаться моментами рядом с тобой."></div>
+</div><div class="actions"><button class="btn hidden" data-next>Открыть последнее послание 💌</button></div></section>
+
+<section class="slide s12"><div class="stage">
+  <button class="bigheart" id="heart" aria-label="Сердце">❤</button>
+  <h2>Emily, я тебя очень сильно люблю! ❤️</h2>
+  <p class="glass">Надеюсь, эта маленькая неожиданность заставила тебя улыбнуться. Я просто хотел напомнить тебе, насколько ты важна для меня. Береги свою прекрасную улыбку и никогда не забывай, что есть человек, который очень сильно тебя любит. ❤️</p>
+  <p class="sign">С любовью, для самой прекрасной Emily ❤️</p>
+</div><div class="actions"><button class="btn ghost" id="again">Пройти заново</button></div></section>
+
+</main>
+<script>
+// Фото: положи файлы в папку photos/ (имена ниже). Если файла нет — слайд просто без фото.
+const PHOTOS = {3:'photos/slide3.jpg', 6:'photos/slide6.jpg', 11:'photos/slide11.jpg'};
+
+const $ = (s, r = document) => r.querySelector(s);
+const slides = [...document.querySelectorAll('.slide')];
+const N = slides.length;
+let cur = 0, timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const reveal = el => { el.classList.remove('hidden'); el.classList.add('show'); };
+
+/* ---------- фон: сердечки, звёздочки, конфетти ---------- */
+const cv = $('#fx'), ctx = cv.getContext('2d');
+let W, H, dpr, floaters = [], bits = [];
+function resize(){ dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+addEventListener('resize', resize); resize();
+const rnd = (a,b) => a + Math.random()*(b-a);
+const COLORS = ['#ff6b9d','#ffb3cf','#ffe3ec','#ffd9a8','#c2185b','#e8a0ff'];
+function mkFloater(y){ return {x:rnd(0,W), y:y ?? H+20, s:rnd(10,26), v:rnd(.2,.7), g:rnd(0,6.28), star:Math.random()<.4, c:COLORS[(Math.random()*COLORS.length)|0], a:rnd(.15,.5)}; }
+for(let i=0;i<30;i++) floaters.push(mkFloater(rnd(0,H)));
+function burst(x, y, n = 70){
+  for(let i=0;i<n;i++){ const a = rnd(0,6.28), v = rnd(3,10);
+    bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,s:rnd(8,20),c:COLORS[(Math.random()*COLORS.length)|0],r:rnd(0,6),vr:rnd(-.2,.2),life:1,g:['♥','✦','●','♥'][(Math.random()*4)|0]}); }
+}
+function rain(n = 80){ for(let i=0;i<n;i++) bits.push({x:rnd(0,W),y:rnd(-H*.6,-10),vx:rnd(-1,1),vy:rnd(1.5,4),s:rnd(8,18),c:COLORS[(Math.random()*COLORS.length)|0],r:rnd(0,6),vr:rnd(-.1,.1),life:1,g:['♥','✦','▮','♥'][(Math.random()*4)|0],rain:1}); }
+function frame(){
+  ctx.clearRect(0,0,W,H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for(const f of floaters){ f.y -= f.v; f.g += .02; f.x += Math.sin(f.g)*.4; if(f.y < -30) Object.assign(f, mkFloater());
+    ctx.globalAlpha = f.a; ctx.fillStyle = f.c; ctx.font = f.s + 'px serif'; ctx.fillText(f.star ? '✦' : '♥', f.x, f.y); }
+  for(let i=bits.length-1;i>=0;i--){ const b = bits[i]; b.x += b.vx; b.y += b.vy; b.vy += b.rain ? .02 : .25; b.vx *= b.rain ? 1 : .98; b.r += b.vr; b.life -= b.rain ? .0035 : .012;
+    if(b.life <= 0 || b.y > H+30){ bits.splice(i,1); continue; }
+    ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.r); ctx.globalAlpha = Math.min(1,b.life*2); ctx.fillStyle = b.c; ctx.font = b.s + 'px serif'; ctx.fillText(b.g, 0, 0); ctx.restore(); }
+  requestAnimationFrame(frame);
+}
+frame();
+
+/* ---------- музыка (синтез в браузере, без файлов) ---------- */
+let ac, master, musicOn = false, started = false, loop;
+const CH = [[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]];
+function note(f, t, d, vol, type = 'sine'){ const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.05); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(master); o.start(t); o.stop(t+d+.1); }
+function bar(i){ const t = ac.currentTime + .05, c = CH[i%4];
+  c.forEach(f => note(f/2, t, 4.2, .05, 'triangle'));
+  [0,1,2,1,2,1,0,2].forEach((k,j) => note(c[k]*2, t + j*.5, 1.4, .06)); }
+function startMusic(){
+  if(!ac){ ac = new (window.AudioContext || window.webkitAudioContext)(); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
+    const dl = ac.createDelay(); dl.delayTime.value = .38; const fb = ac.createGain(); fb.gain.value = .35; dl.connect(fb); fb.connect(dl);
+    master = ac.createGain(); master.gain.value = .9; master.connect(lp); lp.connect(ac.destination); lp.connect(dl); dl.connect(ac.destination); }
+  ac.resume(); let i = 0; bar(i++); loop = setInterval(() => bar(i++), 4000); musicOn = true; $('#music').classList.remove('off');
+}
+function stopMusic(){ clearInterval(loop); ac && ac.suspend(); musicOn = false; $('#music').classList.add('off'); }
+$('#music').onclick = () => { started = true; musicOn ? stopMusic() : startMusic(); };
+$('#music').classList.add('off');
+
+/* ---------- эффекты кнопок ---------- */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn'); if(!b) return;
+  if(!started){ started = true; startMusic(); }
+  const r = b.getBoundingClientRect(), d = Math.max(r.width,r.height), s = document.createElement('span');
+  s.className = 'ripple'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`; b.appendChild(s); setTimeout(() => s.remove(), 700);
+  burst(e.clientX, e.clientY, 14);
+});
+
+/* ---------- эффекты текста ---------- */
+function typeText(el, done){
+  const text = el.dataset.text; let i = 0, fin = false; el.textContent = ''; el.classList.remove('done');
+  const end = () => { if(fin) return; fin = true; el.textContent = text; el.classList.add('done'); done && done(); };
+  const tick = () => { if(fin) return; el.textContent = text.slice(0, ++i); i >= text.length ? end() : later(tick, 32); };
+  el.onclick = end; later(tick, 600);
+}
+function words(el, done){
+  el.innerHTML = el.dataset.text.split(' ').map(w => `<span>${w}</span>`).join(' ');
+  const sp = [...el.children]; sp.forEach((s,i) => later(() => { s.classList.add('on'); if(i === sp.length-1) done && later(done,600); }, 500 + i*110));
+}
+
+/* ---------- слайды ---------- */
+function addPhotos(){
+  for(const [n,src] of Object.entries(PHOTOS)){ const im = new Image(); im.onload = () => { im.className = 'photo'; slides[n-1].querySelector('.stage').prepend(im); }; im.src = src; }
+}
+slides.forEach((s,i) => { if(i){ const b = document.createElement('button'); b.className = 'btn back'; b.textContent = '← Назад'; b.onclick = () => go(i-1); s.querySelector('.actions').appendChild(b); } });
+document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => go(cur+1)));
+
+const enter = {
+  8(s){ later(() => reveal(s.querySelector('.btn[data-next]')), 600); },
+  9(s){ typeText($('#t9'), () => reveal(s.querySelector('[data-next]'))); },
+  10(s){ s.querySelectorAll('.lines p').forEach((p,i) => later(() => p.classList.add('on'), 700 + i*1900)); later(() => reveal(s.querySelector('[data-next]')), 700 + 4*1900); },
+  11(s){ words($('#w11'), () => reveal(s.querySelector('[data-next]'))); },
+  12(){ later(() => rain(90), 500); later(() => burst(W/2, H*.35, 120), 900); timers.push(setInterval(() => rain(25), 3500)); }
+};
+enter[8] = undefined; // слайд 8 — кнопка видна сразу, карточки появляются сами
+function reset(){
+  timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = [];
+  slides.forEach(s => { s.querySelectorAll('.on').forEach(e => e.classList.remove('on')); });
+  $('#t9').textContent = ''; $('#w11').innerHTML = '';
+  for(const [sel,hide] of [['.s9 [data-next]',1],['.s10 [data-next]',1],['.s11 [data-next]',1]]) $(sel).classList.add('hidden');
+}
+function go(n, back){
+  if(n < 0 || n >= N) return;
+  back = n < cur; reset();
+  slides[cur].classList.remove('active'); cur = n;
+  slides.forEach((s,i) => s.classList.toggle('back-in', back));
+  slides[cur].classList.add('active');
+  $('#bar').style.width = ((cur+1)/N*100) + '%'; $('#count').textContent = `${cur+1} / ${N}`;
+  enter[cur+1] && enter[cur+1](slides[cur]);
+  if(cur === 0) return;
+}
+
+/* слайд 5 */
+$('#yes5').onclick = () => { $('#r5').textContent = 'Тогда мы квиты: я тоже. И довольно часто 😊'; $('#r5').className = 'reaction show'; $('#a5').classList.add('hidden'); reveal($('.s5 [data-next]')); burst(W/2, H/2, 50); };
+let dodge = 0;
+$('#maybe5').onclick = e => {
+  const b = e.currentTarget;
+  if(dodge < 2){ dodge++; b.style.transform = `translate(${rnd(-60,60)}px,${rnd(-40,10)}px)`; $('#r5').textContent = dodge === 1 ? 'Эй, кнопка убегает от честного ответа 🙈' : 'Почти поймала... 🙈'; $('#r5').className = 'reaction show'; return; }
+  b.style.transform = ''; $('#r5').textContent = 'Ладно, «может быть» я засчитаю как «да» 😌'; $('#r5').className = 'reaction show'; $('#a5').classList.add('hidden'); reveal($('.s5 [data-next]'));
+};
+/* слайд 6 */
+$('#secret').onclick = $('#secret').onkeydown = e => { if(e.type === 'keydown' && e.key !== 'Enter') return; $('#secret').classList.add('open'); later(() => reveal($('.s6 [data-next]')), 1200); };
+/* слайд 7 */
+$('#prove7').onclick = () => { $('#r7').textContent = 'Хорошо, доказательство: я улыбаюсь, пока пишу тебе это. Уже полчаса. Считается? 😄'; $('#r7').className = 'reaction show'; $('#a7').classList.add('hidden'); reveal($('.s7 .actions > .btn.hidden, .s7 .actions > .btn:not(.back)')); burst(W/2, H/2, 40); };
+/* слайд 12 */
+$('#heart').onclick = e => { const h = e.currentTarget; h.classList.remove('burst'); void h.offsetWidth; h.classList.add('burst'); const r = h.getBoundingClientRect(); burst(r.left+r.width/2, r.top+r.height/2, 110); rain(40); };
+$('#again').onclick = () => { go(0); $('#a5').classList.remove('hidden'); $('#r5').textContent = ''; };
+
+addPhotos(); go(0);
+addEventListener('keydown', e => { if(e.key === 'ArrowLeft') go(cur-1); });
+
+</script>
+</body>
+</html>
